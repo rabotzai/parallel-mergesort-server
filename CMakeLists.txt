@@ -122,3 +122,21 @@ target_include_directories(pmss_client PRIVATE include)
 target_link_libraries(pmss_client PRIVATE
     Threads::Threads
 )
+
+# ========================================
+# Performance Benchmark
+# ========================================
+
+add_executable(pmss_benchmark
+    benchmarks/Benchmark.cpp
+)
+
+target_link_libraries(pmss_benchmark PRIVATE
+    pmss_sorting
+)
+
+target_compile_options(pmss_benchmark PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+)

@@ -39,8 +39,11 @@ namespace sorting
     }
     std::vector<int> mergeSort(const std::vector<int> &data)
     {
-        if (data.size() <= 1)
-            return data;
+        if (data.empty())
+            return {};
+
+        if (data.size() == 1)
+            return {data.front()};
 
         std::size_t mid = data.size() / 2;
         std::vector<int> left(data.begin(), data.begin() + mid);
