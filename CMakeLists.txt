@@ -118,3 +118,7 @@ add_executable(pmss_client
 )
 
 target_include_directories(pmss_client PRIVATE include)
+
+target_link_libraries(pmss_client PRIVATE
+    Threads::Threads
+)
