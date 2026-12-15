@@ -46,19 +46,6 @@ target_compile_options(pmss_concurrency PRIVATE
 )
 
 # ========================================
-# Main application
-# ========================================
-
-add_executable(pmss
-    src/main.cpp
-)
-
-target_link_libraries(pmss PRIVATE
-    pmss_sorting
-    pmss_concurrency
-)
-
-# ========================================
 # Tests
 # ========================================
 
@@ -93,6 +80,17 @@ add_test(
     NAME ParallelMergeSortTests
     COMMAND pmss_parallel_tests
 )
+
+add_executable(pmss_thread_pool_tests tests/ThreadPoolTests.cpp)
+target_link_libraries(pmss_thread_pool_tests PRIVATE pmss_concurrency)
+add_test(NAME ThreadPoolTests COMMAND pmss_thread_pool_tests)
+
+add_executable(pmss_protocol_tests tests/ProtocolTests.cpp)
+target_include_directories(pmss_protocol_tests PRIVATE include)
+add_test(NAME ProtocolTests COMMAND pmss_protocol_tests)
+
+set_tests_properties(MergeSortTests ParallelMergeSortTests
+    ThreadPoolTests ProtocolTests PROPERTIES TIMEOUT 30)
 
 # ========================================
 # TCP Server
@@ -140,3 +138,8 @@ target_compile_options(pmss_benchmark PRIVATE
     -Wextra
     -Wpedantic
 )
+
+foreach(target pmss_tests pmss_parallel_tests pmss_thread_pool_tests
+               pmss_protocol_tests pmss_server pmss_client)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+endforeach()

@@ -5,3 +5,5 @@ cmake-build-*/
 .vscode/
 *.o
 *.out
+build-sanitize/
+build-tsan/

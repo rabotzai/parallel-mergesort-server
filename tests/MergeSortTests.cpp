@@ -1,7 +1,7 @@
 #include "sorting/MergeSort.hpp"
 
 #include <algorithm>
-#include <cassert>
+#include "TestCheck.hpp"
 #include <iostream>
 #include <random>
 #include <vector>
@@ -11,19 +11,19 @@ void testBasicSort()
     const std::vector<int> input = {8, 3, 7, 1, 6, 2};
     const std::vector<int> expected = {1, 2, 3, 6, 7, 8};
 
-    assert(sorting::mergeSort(input) == expected);
+    CHECK(sorting::mergeSort(input) == expected);
 }
 
 void testEmptyVector()
 {
-    assert(sorting::mergeSort({}).empty());
+    CHECK(sorting::mergeSort({}).empty());
 }
 
 void testSingleElement()
 {
     const std::vector<int> input = {42};
 
-    assert(sorting::mergeSort(input) == input);
+    CHECK(sorting::mergeSort(input) == input);
 }
 
 void testDuplicates()
@@ -31,7 +31,7 @@ void testDuplicates()
     const std::vector<int> input = {5, 1, 5, 1};
     const std::vector<int> expected = {1, 1, 5, 5};
 
-    assert(sorting::mergeSort(input) == expected);
+    CHECK(sorting::mergeSort(input) == expected);
 }
 
 void testNegativeNumbers()
@@ -39,14 +39,14 @@ void testNegativeNumbers()
     const std::vector<int> input = {-3, 5, -1, 0};
     const std::vector<int> expected = {-3, -1, 0, 5};
 
-    assert(sorting::mergeSort(input) == expected);
+    CHECK(sorting::mergeSort(input) == expected);
 }
 
 void testAlreadySorted()
 {
     const std::vector<int> input = {1, 2, 3, 4, 5};
 
-    assert(sorting::mergeSort(input) == input);
+    CHECK(sorting::mergeSort(input) == input);
 }
 
 void testReverseSorted()
@@ -54,7 +54,7 @@ void testReverseSorted()
     const std::vector<int> input = {5, 4, 3, 2, 1};
     const std::vector<int> expected = {1, 2, 3, 4, 5};
 
-    assert(sorting::mergeSort(input) == expected);
+    CHECK(sorting::mergeSort(input) == expected);
 }
 
 void testInputUnchanged()
@@ -64,7 +64,7 @@ void testInputUnchanged()
 
     sorting::mergeSort(input);
 
-    assert(input == original);
+    CHECK(input == original);
 }
 
 void testLargeRandomVector()
@@ -80,7 +80,7 @@ void testLargeRandomVector()
     auto expected = input;
     std::sort(expected.begin(), expected.end());
 
-    assert(sorting::mergeSort(input) == expected);
+    CHECK(sorting::mergeSort(input) == expected);
 }
 
 int main()

@@ -1,7 +1,7 @@
 #include "sorting/ParallelMergeSort.hpp"
 
 #include <algorithm>
-#include <cassert>
+#include "TestCheck.hpp"
 #include <future>
 #include <iostream>
 #include <random>
@@ -12,12 +12,12 @@ using sorting::parallelMergeSort;
 
 void testEdgeCases()
 {
-    assert(parallelMergeSort({}, 4).empty());
+    CHECK(parallelMergeSort({}, 4).empty());
 
-    assert(parallelMergeSort({42}, 4) ==
+    CHECK(parallelMergeSort({42}, 4) ==
            std::vector<int>{42});
 
-    assert((parallelMergeSort({3, 1, 2}, 4) ==
+    CHECK((parallelMergeSort({3, 1, 2}, 4) ==
             std::vector<int>{1, 2, 3}));
 }
 
@@ -42,8 +42,8 @@ void testDifferentThreadCounts()
     {
         auto result = parallelMergeSort(input, threads);
 
-        assert(result == expected);
-        assert(input == original);
+        CHECK(result == expected);
+        CHECK(input == original);
 
         std::cout << "Threads: " << threads
                   << " - OK\n";
@@ -63,7 +63,7 @@ void testInvalidThreadCount()
         exceptionCaught = true;
     }
 
-    assert(exceptionCaught);
+    CHECK(exceptionCaught);
 }
 
 void testConcurrentCalls()
@@ -99,8 +99,8 @@ void testConcurrentCalls()
     auto resultA = futureA.get();
     auto resultB = futureB.get();
 
-    assert(resultA == inputA);
-    assert(resultB == expectedB);
+    CHECK(resultA == inputA);
+    CHECK(resultB == expectedB);
 }
 
 int main()
