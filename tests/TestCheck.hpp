@@ -3,7 +3,6 @@
 #include <stdexcept>
 #include <string>
 
-// Unlike assert(), CHECK evaluates its expression in Release builds too.
 inline void check(bool result, const char* expression,
                   const char* file, int line)
 {

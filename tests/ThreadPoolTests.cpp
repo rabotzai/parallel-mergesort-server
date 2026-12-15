@@ -40,7 +40,6 @@ void testResultsAndExceptions()
 void testConcurrentWorkers()
 {
     ThreadPool pool(2);
-    // Declared after pool: on failure, destruction releases waiting workers.
     std::promise<void> release;
     const auto gate = release.get_future().share();
     std::promise<void> startedA, startedB;

@@ -27,7 +27,6 @@ int main()
                             "SORT 999999999999999999999999999999 4"})
     {
         CHECK(!protocol::parseRequest(text, request));
-        // A failed parse must not modify the caller's request.
         CHECK(request.size == 1000000 && request.threads == 8);
     }
 
