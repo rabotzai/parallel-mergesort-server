@@ -11,6 +11,7 @@ find_package(Threads REQUIRED)
 # Sorting library
 add_library(pmss_sorting
     src/sorting/MergeSort.cpp
+    src/sorting/ParallelMergeSort.cpp
 )
 
 target_include_directories(pmss_sorting PUBLIC include)
@@ -40,3 +41,17 @@ add_executable(pmss_tests
 target_link_libraries(pmss_tests PRIVATE pmss_sorting)
 
 add_test(NAME MergeSortTests COMMAND pmss_tests)
+
+
+add_executable(pmss_parallel_tests
+    tests/ParallelMergeSortTests.cpp
+)
+
+target_link_libraries(pmss_parallel_tests
+    PRIVATE pmss_sorting
+)
+
+add_test(
+    NAME ParallelMergeSortTests
+    COMMAND pmss_parallel_tests
+)
