@@ -1,7 +1,10 @@
 #include "common/SocketIO.hpp"
 #include "common/Protocol.hpp"
 #include "sorting/ParallelMergeSort.hpp"
+#include "concurrency/ThreadPool.hpp"
 
+#include <sys/time.h>
+#include <cerrno>
 #include <vector>
 #include <random>
 #include <chrono>
@@ -68,10 +71,70 @@ std::string handleRequest(const std::string &message)
         return "ERROR INTERNAL_ERROR\n";
     }
 }
+void handleClient(int clientSocket)
+{
+    struct SocketGuard
+    {
+        int fd;
+
+        ~SocketGuard()
+        {
+            close(fd);
+        }
+    };
+
+    SocketGuard guard{clientSocket};
+
+    timeval timeout{};
+    timeout.tv_sec = 5;
+
+    if (setsockopt(
+            clientSocket,
+            SOL_SOCKET,
+            SO_RCVTIMEO,
+            &timeout,
+            sizeof(timeout)) == -1 ||
+        setsockopt(
+            clientSocket,
+            SOL_SOCKET,
+            SO_SNDTIMEO,
+            &timeout,
+            sizeof(timeout)) == -1)
+    {
+        return;
+    }
+
+    try
+    {
+        std::string request;
+
+        if (!network::readLine(clientSocket, request))
+        {
+            network::sendAll(
+                clientSocket,
+                "ERROR INVALID_REQUEST\n");
+
+            return;
+        }
+
+        auto response = handleRequest(request);
+
+        network::sendAll(clientSocket, response);
+    }
+    catch (const std::exception &)
+    {
+        network::sendAll(
+            clientSocket,
+            "ERROR INTERNAL_ERROR\n");
+    }
+}
 
 int main()
 {
-    int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+    concurrency::ThreadPool pool(2);
+
+    int serverSocket = socket(
+        AF_INET, SOCK_STREAM, 0);
 
     if (serverSocket == -1)
     {
@@ -117,6 +180,7 @@ int main()
     }
 
     std::cout << "Server listening on 127.0.0.1:8080\n";
+    std::cout << "Thread pool workers: 2\n";
 
     while (true)
     {
@@ -132,31 +196,24 @@ int main()
             break;
         }
 
-        std::cout << "Client connected\n";
-
-        std::string request;
-
-        if (network::readLine(clientSocket, request))
+        try
         {
-            std::cout << "Received: " << request << '\n';
-
-            auto response = handleRequest(request);
-
-            if (!network::sendAll(clientSocket, response))
-            {
-                std::cerr << "Failed to send response\n";
-            }
+            pool.submit([clientSocket]()
+                        { handleClient(clientSocket); });
         }
-        else
+        catch (const std::exception &)
         {
-            network::sendAll(
+            const char message[] =
+                "ERROR SERVER_UNAVAILABLE\n";
+
+            send(
                 clientSocket,
-                "ERROR INVALID_REQUEST\n");
+                message,
+                sizeof(message) - 1,
+                MSG_NOSIGNAL | MSG_DONTWAIT);
+
+            close(clientSocket);
         }
-
-        close(clientSocket);
-
-        std::cout << "Client disconnected\n";
     }
 
     close(serverSocket);

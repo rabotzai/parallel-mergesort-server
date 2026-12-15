@@ -30,6 +30,7 @@ namespace concurrency
             -> std::future<std::invoke_result_t<F>>;
 
     private:
+        static constexpr std::size_t MAX_PENDING_TASKS = 16;
         std::vector<std::thread> workers;
 
         std::queue<std::function<void()>> tasks;
@@ -65,6 +66,12 @@ namespace concurrency
                     "ThreadPool is stopping");
             }
 
+            if (tasks.size() >= MAX_PENDING_TASKS)
+            {
+                throw std::runtime_error(
+                    "ThreadPool queue is full");
+            }
+
             tasks.emplace([task]()
                           { (*task)(); });
         }
@@ -73,4 +80,5 @@ namespace concurrency
 
         return future;
     }
+
 }
